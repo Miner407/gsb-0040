@@ -1,4 +1,4 @@
-import { Play, Edit2, Trash2, Clock, Hash, ChevronRight } from 'lucide-react';
+import { Play, Edit2, Trash2, Clock, Hash, ChevronRight, Star, Tag } from 'lucide-react';
 import type { Template } from '@/types';
 import { useTemplateStore } from '@/store/useTemplateStore';
 import { formatDate, extractVariables } from '@/utils/templateParser';
@@ -22,7 +22,7 @@ const categoryBadgeColors: Record<string, string> = {
 };
 
 export function TemplateCard({ template }: Props) {
-  const { openRenderer, openEditor, deleteTemplate, showToast } = useTemplateStore();
+  const { openRenderer, openEditor, deleteTemplate, toggleFavorite } = useTemplateStore();
   const variableCount = extractVariables(template.content).length;
   const lastUsed = formatDate(template.lastUsedAt);
 
@@ -50,6 +50,11 @@ export function TemplateCard({ template }: Props) {
     openRenderer(template);
   };
 
+  const handleFavorite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleFavorite(template.id);
+  };
+
   const contentPreview = template.content.replace(/\{\{\s*[a-zA-Z0-9_]+\s*\}\}/g, '___').slice(0, 120);
 
   return (
@@ -62,9 +67,24 @@ export function TemplateCard({ template }: Props) {
       <div className="relative z-10">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex-1 min-w-0">
-            <h3 className="text-base font-semibold text-white truncate mb-2 group-hover:text-amber-300 transition-colors">
-              {template.name}
-            </h3>
+            <div className="flex items-center gap-2 mb-2">
+              <h3 className="text-base font-semibold text-white truncate group-hover:text-amber-300 transition-colors">
+                {template.name}
+              </h3>
+              <button
+                onClick={handleFavorite}
+                className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
+                  template.isFavorite
+                    ? 'bg-amber-500/20 text-amber-400 hover:bg-amber-500/30'
+                    : 'text-slate-500 hover:text-amber-400 hover:bg-slate-700/50'
+                }`}
+                title={template.isFavorite ? '取消收藏' : '添加收藏'}
+              >
+                <Star
+                  className={`w-3.5 h-3.5 ${template.isFavorite ? 'fill-current' : ''}`}
+                />
+              </button>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`inline-flex items-center gap-1 h-6 px-2.5 rounded-full border text-xs font-medium ${badgeColors}`}>
                 <Hash className="w-3 h-3" />
@@ -88,6 +108,25 @@ export function TemplateCard({ template }: Props) {
 
         {template.description && (
           <p className="text-sm text-slate-300/80 mb-3 line-clamp-2">{template.description}</p>
+        )}
+
+        {template.tags && template.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {template.tags.slice(0, 5).map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 h-5 px-2 rounded-md bg-slate-800/60 border border-slate-700/50 text-slate-400 text-[11px]"
+              >
+                <Tag className="w-2.5 h-2.5" />
+                {tag}
+              </span>
+            ))}
+            {template.tags.length > 5 && (
+              <span className="inline-flex items-center h-5 px-2 rounded-md bg-slate-800/60 border border-slate-700/50 text-slate-500 text-[11px]">
+                +{template.tags.length - 5}
+              </span>
+            )}
+          </div>
         )}
 
         <div className="p-3 rounded-xl bg-black/30 backdrop-blur-sm border border-white/5 mb-4">

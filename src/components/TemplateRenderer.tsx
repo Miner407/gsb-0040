@@ -4,7 +4,6 @@ import {
   Check,
   AlertTriangle,
   CheckCircle2,
-  X,
   RotateCcw,
   Sparkles,
   Hash,

@@ -8,6 +8,7 @@ export const sampleTemplates: Template[] = [
     id: generateId(),
     name: '会议邀请邮件',
     category: '工作沟通',
+    tags: ['邮件', '会议', '通知'],
     description: '用于发送团队内部会议邀请的标准邮件模板',
     content: `主题：{{会议主题}} - 会议邀请
 
@@ -36,6 +37,7 @@ export const sampleTemplates: Template[] = [
       { name: '发件人部门', defaultValue: '项目管理部', description: '发件人所属部门' },
       { name: '日期', defaultValue: '', description: '发送日期' },
     ],
+    isFavorite: true,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -44,6 +46,7 @@ export const sampleTemplates: Template[] = [
     id: generateId(),
     name: '周报模板',
     category: '工作沟通',
+    tags: ['邮件', '周报', '汇报'],
     description: '每周工作总结报告模板',
     content: `【{{姓名}}】{{周次}}工作周报
 
@@ -80,6 +83,7 @@ export const sampleTemplates: Template[] = [
       { name: '备注', defaultValue: '无', description: '其他补充说明' },
       { name: '日期', defaultValue: '', description: '提交日期' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -88,6 +92,7 @@ export const sampleTemplates: Template[] = [
     id: generateId(),
     name: '请假申请',
     category: '工作沟通',
+    tags: ['请假', '申请', 'HR'],
     description: '员工请假申请模板',
     content: `请假申请单
 
@@ -116,6 +121,7 @@ export const sampleTemplates: Template[] = [
       { name: '审批人', defaultValue: '', description: '直属上级姓名' },
       { name: '申请日期', defaultValue: '', description: '提交申请日期' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -124,6 +130,7 @@ export const sampleTemplates: Template[] = [
     id: generateId(),
     name: 'Bug 报告模板',
     category: '代码开发',
+    tags: ['测试', 'Bug', '缺陷'],
     description: '标准 Bug 缺陷报告格式',
     content: `## Bug 报告
 
@@ -174,6 +181,7 @@ export const sampleTemplates: Template[] = [
       { name: '截图日志', defaultValue: '见附件', description: '错误截图或日志链接' },
       { name: '备注', defaultValue: '无', description: '其他补充信息' },
     ],
+    isFavorite: true,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -182,6 +190,7 @@ export const sampleTemplates: Template[] = [
     id: generateId(),
     name: 'PR 描述模板',
     category: '代码开发',
+    tags: ['Git', 'PR', '代码审查'],
     description: 'Git Pull Request 合并请求描述模板',
     content: `## {{PR标题}}
 
@@ -222,6 +231,7 @@ Closes #{{Issue编号}}
       { name: '模块名', defaultValue: '', description: '变更涉及的模块' },
       { name: '回滚方案', defaultValue: '直接 revert 本次 commit', description: '出现问题时的回滚措施' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -230,6 +240,7 @@ Closes #{{Issue编号}}
     id: generateId(),
     name: 'API 接口文档',
     category: '代码开发',
+    tags: ['API', '文档', '接口'],
     description: 'RESTful API 接口文档模板',
     content: `# {{接口名称}}
 
@@ -298,6 +309,7 @@ Closes #{{Issue编号}}
       { name: '错误说明1', defaultValue: '参数校验失败', description: '错误码说明' },
       { name: '备注', defaultValue: '无', description: '其他说明' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -306,6 +318,7 @@ Closes #{{Issue编号}}
     id: generateId(),
     name: '短信通知模板',
     category: '日常场景',
+    tags: ['短信', '通知', '推送'],
     description: '通用短信通知格式',
     content: `【{{签名}}】{{接收人}}您好，{{通知内容}}。{{附加信息}}，如有疑问请联系{{联系方式}}。退订回T`,
     variables: [
@@ -315,6 +328,7 @@ Closes #{{Issue编号}}
       { name: '附加信息', defaultValue: '请及时处理', description: '附加提示信息' },
       { name: '联系方式', defaultValue: '400-xxx-xxxx', description: '客服或联系电话' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -323,6 +337,7 @@ Closes #{{Issue编号}}
     id: generateId(),
     name: '自我介绍模板',
     category: '日常场景',
+    tags: ['面试', '自我介绍', '入职'],
     description: '面试或新入职时的自我介绍',
     content: `大家好，我叫{{姓名}}，今年{{年龄}}岁，来自{{籍贯}}。
 
@@ -347,6 +362,7 @@ Closes #{{Issue编号}}
       { name: '兴趣爱好', defaultValue: '阅读、运动', description: '业余爱好' },
       { name: '公司名', defaultValue: '', description: '新入职的公司名称' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -355,6 +371,7 @@ Closes #{{Issue编号}}
     id: generateId(),
     name: '活动公告模板',
     category: '运营推广',
+    tags: ['活动', '公告', '营销'],
     description: '线上活动公告文案',
     content: `🎉 {{活动标题}} 🎉
 
@@ -387,6 +404,7 @@ Closes #{{Issue编号}}
       { name: '公司名称', defaultValue: '', description: '发布公告的公司' },
       { name: '发布日期', defaultValue: '', description: '公告发布日期' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,
@@ -395,6 +413,7 @@ Closes #{{Issue编号}}
     id: generateId(),
     name: '客服回复模板',
     category: '运营推广',
+    tags: ['客服', '回复', '售后'],
     description: '常见问题客服标准回复',
     content: `尊敬的{{用户昵称}}：
 
@@ -426,6 +445,7 @@ Closes #{{Issue编号}}
       { name: '公司名称', defaultValue: '', description: '公司名称' },
       { name: '回复日期', defaultValue: '', description: '回复日期' },
     ],
+    isFavorite: false,
     createdAt: now,
     updatedAt: now,
     lastUsedAt: null,

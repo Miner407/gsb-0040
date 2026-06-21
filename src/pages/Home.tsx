@@ -2,6 +2,7 @@ import { Toolbar } from '@/components/Toolbar';
 import { TemplateList } from '@/components/TemplateList';
 import { TemplateEditor } from '@/components/TemplateEditor';
 import { TemplateRenderer } from '@/components/TemplateRenderer';
+import { ImportExportModal } from '@/components/ImportExportModal';
 import { Toast } from '@/components/Toast';
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
       </footer>
       <TemplateEditor />
       <TemplateRenderer />
+      <ImportExportModal />
       <Toast />
     </div>
   );

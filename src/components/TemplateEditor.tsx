@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { FileText, Type, Braces, Save, X, AlertCircle, Trash2, Sparkles, Info } from 'lucide-react';
+import { FileText, Type, Braces, Save, X, AlertCircle, Sparkles, Info, Tag, Plus, XCircle } from 'lucide-react';
 import { Modal } from './Modal';
 import { useTemplateStore } from '@/store/useTemplateStore';
-import type { Template, Variable } from '@/types';
+import type { Variable } from '@/types';
 import { syncVariablesWithContent, extractVariables } from '@/utils/templateParser';
 
 type TabType = 'basic' | 'content' | 'variables';
@@ -15,6 +15,7 @@ export function TemplateEditor() {
     addTemplate,
     updateTemplate,
     categories,
+    allTags,
     showToast,
   } = useTemplateStore();
 
@@ -25,6 +26,8 @@ export function TemplateEditor() {
   const [description, setDescription] = useState('');
   const [content, setContent] = useState('');
   const [variables, setVariables] = useState<Variable[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTagInput, setNewTagInput] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -35,16 +38,19 @@ export function TemplateEditor() {
         setDescription(editingTemplate.description);
         setContent(editingTemplate.content);
         setVariables(editingTemplate.variables.map((v) => ({ ...v })));
+        setTags([...(editingTemplate.tags || [])]);
       } else {
         setName('');
         setCategory(categories[0] || '工作沟通');
         setDescription('');
         setContent('');
         setVariables([]);
+        setTags([]);
       }
       setActiveTab('basic');
       setErrors({});
       setNewCategory('');
+      setNewTagInput('');
     }
   }, [editorOpen, editingTemplate, categories]);
 
@@ -58,7 +64,7 @@ export function TemplateEditor() {
         setVariables(synced);
       }
     }
-  }, [content]);
+  }, [content, editorOpen, variables]);
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -77,12 +83,14 @@ export function TemplateEditor() {
     }
 
     const finalCategory = newCategory.trim() || category.trim();
+    const finalTags = Array.from(new Set(tags.map((t) => t.trim()).filter((t) => t.length > 0)));
     const data = {
       name: name.trim(),
       category: finalCategory,
       description: description.trim(),
       content: content,
       variables: variables,
+      tags: finalTags,
     };
 
     if (editingTemplate) {
@@ -111,6 +119,32 @@ export function TemplateEditor() {
       return;
     }
     setContent((prev) => prev + `{{${varName}}}`);
+  };
+
+  const addTag = () => {
+    const tag = newTagInput.trim();
+    if (!tag) return;
+    if (tags.includes(tag)) {
+      showToast('标签已存在', 'error');
+      setNewTagInput('');
+      return;
+    }
+    if (tag.length > 20) {
+      showToast('标签长度不能超过 20 个字符', 'error');
+      return;
+    }
+    setTags((prev) => [...prev, tag]);
+    setNewTagInput('');
+  };
+
+  const addExistingTag = (tag: string) => {
+    if (!tags.includes(tag)) {
+      setTags((prev) => [...prev, tag]);
+    }
+  };
+
+  const removeTag = (tag: string) => {
+    setTags((prev) => prev.filter((t) => t !== tag));
   };
 
   const detectedVarNames = extractVariables(content);
@@ -206,6 +240,87 @@ export function TemplateEditor() {
                   {errors.category}
                 </p>
               )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                <span className="flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  标签
+                  <span className="text-slate-500 ml-1 font-normal">（可选，可设置多个）</span>
+                </span>
+              </label>
+              <div className="space-y-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newTagInput}
+                    onChange={(e) => setNewTagInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addTag();
+                      }
+                    }}
+                    placeholder="输入标签后按回车或点击添加"
+                    className="flex-1 h-11 px-4 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-200 placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={addTag}
+                    className="shrink-0 h-11 px-4 rounded-xl bg-amber-500/15 text-amber-400 text-sm font-medium border border-amber-500/25 hover:bg-amber-500/25 transition-all flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    添加
+                  </button>
+                </div>
+
+                {allTags.length > 0 && (
+                  <div>
+                    <p className="text-xs text-slate-500 mb-2">常用标签：</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {allTags
+                        .filter((t) => !tags.includes(t))
+                        .slice(0, 15)
+                        .map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => addExistingTag(tag)}
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-slate-800/50 border border-slate-700/50 text-slate-400 text-xs hover:bg-slate-700/50 hover:text-slate-300 hover:border-slate-600 transition-all"
+                          >
+                            <Plus className="w-3 h-3" />
+                            {tag}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {tags.length > 0 && (
+                  <div>
+                    <p className="text-xs text-slate-500 mb-2">已添加标签：</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-400 text-xs"
+                        >
+                          <Tag className="w-3 h-3" />
+                          {tag}
+                          <button
+                            type="button"
+                            onClick={() => removeTag(tag)}
+                            className="ml-1 hover:text-amber-300 transition-colors"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div>
